@@ -10,28 +10,36 @@ interface WaitingRoomProps {
 export const WaitingRoom: React.FC<WaitingRoomProps> = ({ onLogout }) => {
   
   const handleSimulateApproval = () => {
-    const userStr = localStorage.getItem(STORAGE_KEYS.CURRENT_USER) || sessionStorage.getItem(STORAGE_KEYS.CURRENT_USER);
-    if (!userStr) return;
-    
-    const currentUser: Member = JSON.parse(userStr);
-    const updatedUser: Member = { 
-      ...currentUser, 
-      status: 'active',
-      role: 'Active Member',
-      permissions: ['CREATE_POST', 'LIKE_POST', 'COMMENT_POST'] 
-    };
-    
-    // Update local storage for the tester
-    const allUsers: Member[] = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
-    const updatedList = allUsers.map(u => u.id === updatedUser.id ? updatedUser : u);
-    
-    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(updatedList));
-    localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(updatedUser));
-    
-    // Refresh to enter the app
-    window.location.reload();
+  const userStr = localStorage.getItem(STORAGE_KEYS.CURRENT_USER) || 
+                  sessionStorage.getItem(STORAGE_KEYS.CURRENT_USER);
+  
+  if (!userStr) return;
+  
+  const currentUser: Member = JSON.parse(userStr);
+  
+  const updatedUser: Member = { 
+    ...currentUser, 
+    status: 'active' as MemberStatus,
+    role: 'Active Member',
+    permissions: ['CREATE_POST', 'LIKE_POST', 'COMMENT_POST', 'COMMENT_POST', 'VIEW_LOGS'],
+    onboardingComplete: true,
+    isPaidMember: true
   };
 
+  // Update both storages
+  localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(updatedUser));
+  sessionStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(updatedUser));
+
+  // Update the full users list
+  const allUsers: Member[] = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
+  const updatedList = allUsers.map(u => 
+    u.id === updatedUser.id ? updatedUser : u
+  );
+  localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(updatedList));
+
+  // Force full reload
+  window.location.reload();
+};
   return (
     <div className="min-h-screen bg-obsidian-light flex items-center justify-center p-4 text-center">
       <div className="regal-card p-10 rounded-md w-full max-w-[400px] bg-obsidian/80 backdrop-blur-xl border-gold-border/40 animate-fade-in flex flex-col items-center">
